@@ -4,7 +4,7 @@
  * Nothing here imports from `next` — the package is a plain server-side
  * library, so the Next app stays a presentation layer over it.
  *
- * This entrypoint reaches the database and is therefore server-only. Client
+ * This entrypoint reads cms-core over the network and is therefore server-only. Client
  * components that need the settings map import `@rahyad/core/strings`.
  */
 
@@ -59,5 +59,4 @@ export type { Faq } from "./faq";
 export { pick } from "./strings";
 export type { SiteStrings } from "./strings";
 
-export { readImageSize } from "./image-size";
-export type { ImageSize } from "./image-size";
+export { CMS_TAG } from "./cms";

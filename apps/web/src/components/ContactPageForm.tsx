@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { submitContactForm } from "@/app/contact-actions";
+import { submitContactForm } from "@/lib/cms-forms";
 import { pick, type SiteStrings } from "@rahyad/core/strings";
 
 /**

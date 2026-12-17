@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   // Read once here and hand down, rather than querying from several
-  // components: one round trip, and the page still renders statically until an
-  // admin edit revalidates it.
+  // components: one round trip, and the page still renders statically until a
+  // CMS save revalidates it.
   const content = await getHomeContent();
 
   // The home page is the site's entry in a search index, and its visible text

@@ -145,8 +145,8 @@ export default async function ServicePage({
                   <span className="sv-num">{faIndex(i)}</span>
                   {s.h}
                 </h2>
-                {/* Rich text from the panel. Sanitised on save — see
-                    admin/sanitize.ts — never rendered raw from the client. */}
+                {/* Rich text from the panel. Sanitised by cms-core on save
+                    (its rich-text schema) — never rendered raw from the client. */}
                 <div className="sv-p case-rich" dangerouslySetInnerHTML={{ __html: s.p }} />
               </section>
             ))}

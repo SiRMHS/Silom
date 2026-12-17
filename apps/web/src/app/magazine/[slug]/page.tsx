@@ -57,7 +57,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   ]);
   if (!post) notFound();
 
-  const comments = await getPostComments(post.id);
+  const comments = await getPostComments(post.slug);
 
   // Newest first, so "the next thing to read" is the older neighbour, and the
   // newer one is offered only when this is already the oldest post.
@@ -112,8 +112,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <p className="post-lede post-measure">{post.excerpt}</p>
         )}
 
-        {/* Rich text from the panel. Sanitised on save — see
-            packages/core/src/admin/sanitize.ts — never rendered raw. */}
+        {/* Rich text from the panel. Sanitised by cms-core on save
+            (its rich-text schema) — never rendered raw. */}
         <article
           className="post-rich case-rich post-measure"
           dangerouslySetInnerHTML={{ __html: post.body }}

@@ -6,6 +6,9 @@ import type { NextConfig } from "next";
 // is two levels up regardless of where the npm script was invoked from.
 const repoRoot = path.join(process.cwd(), "../..");
 
+// Uploaded media lives in cms-core (sites/rahyad); its /uploads/... addresses are served from there.
+const cmsUrl = (process.env.NEXT_PUBLIC_CMS_API_URL || "https://api.rahyad.com").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   reactStrictMode: false,
 
@@ -16,11 +19,16 @@ const nextConfig: NextConfig = {
 
   // The workspace packages ship TypeScript source, so Next compiles them
   // alongside the app instead of expecting a build step in each package.
-  transpilePackages: ["@rahyad/db", "@rahyad/core"],
+  transpilePackages: ["@rahyad/core"],
 
   // Standalone traces are rooted at the app by default, which would miss the
   // packages one level up.
   outputFileTracingRoot: repoRoot,
+
+  // Media addresses from the CMS (page fields, post covers, images inside rich text) are /uploads/...
+  async rewrites() {
+    return [{ source: "/uploads/:path*", destination: `${cmsUrl}/uploads/:path*` }];
+  },
 };
 
 // Wires the SDK into the build: instruments the server bundle and rewrites
