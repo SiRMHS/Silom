@@ -1700,7 +1700,7 @@ body.page-index .dock-link {
   font-weight: 900;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  color: #14140f;
+  color: var(--tx-ink, #14140f);
   padding-inline: 0.1em;
   background-image: linear-gradient(
     var(--tx-accent, var(--brand)),
