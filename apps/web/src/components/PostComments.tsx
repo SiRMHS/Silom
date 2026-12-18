@@ -65,7 +65,7 @@ export default function PostComments({
 
       {sent ? (
         <p className="comment-sent" role="status">
-          ممنون — نظرتان ثبت شد و پس از بررسی منتشر می‌شود.
+          ممنون، نظرتان ثبت شد و پس از بررسی منتشر می‌شود.
         </p>
       ) : (
         <form ref={formRef} className="comment-form" action={onSubmit}>

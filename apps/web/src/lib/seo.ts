@@ -4,6 +4,13 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { getStrings, pick, type SiteStrings } from "@rahyad/core";
 
+/** The studio's name as people search it; the stretched «رهیــــاد» is the wordmark only. */
+export const BRAND = "رهیاد";
+
+/** Text for titles, descriptions and schema: no kashida stretch (search engines match «رهیاد», not «رهیــــاد»), no em dash. */
+export const plain = (text: string) => text.replace(/\u0640/g, "").replace(/\s*—\s*/g, "، ").trim();
+
+
 /**
  * One place for everything search engines and social cards read.
  *
@@ -78,7 +85,7 @@ function ogImage(s: SiteStrings, origin: string) {
       url: absolute(origin, custom || "/opengraph-image.png"),
       width: 1200,
       height: 630,
-      alt: pick(s, "seo.site.name", "رهیــــاد"),
+      alt: plain(pick(s, "seo.site.name", BRAND)),
     },
   ];
 }
@@ -93,17 +100,9 @@ function ogImage(s: SiteStrings, origin: string) {
 export async function rootMetadata(): Promise<Metadata> {
   const s = await seoStrings();
   const origin = originFrom(s);
-  const name = pick(s, "seo.site.name", "رهیــــاد");
-  const title = pick(s, "seo.home.title", "رهیــــاد | آژانس خلاقیت");
-  const description = pick(
-    s,
-    "seo.home.description",
-    "آژانس خلاقیت رهیاد — طراحی و هنر دیجیتال",
-  );
-  const keywords = pick(s, "seo.keywords", "")
-    .split(/[,،]/)
-    .map((k) => k.trim())
-    .filter(Boolean);
+  const name = plain(pick(s, "seo.site.name", BRAND));
+  const title = plain(pick(s, "seo.home.title", "رهیاد | آژانس خلاقیت، طراحی هویت برند و سایت در تهران"));
+  const description = plain(pick(s, "seo.home.description", "رهیاد استودیوی خلاقیت در تهران است: طراحی هویت برند، طراحی و ساخت سایت، تولید ویدیو و محتوا و استراتژی رشد برای برندهایی که می‌خواهند درست دیده شوند."));
   const google = pick(s, "seo.verification.google", "");
   const canIndex = indexable(s);
 
@@ -115,7 +114,6 @@ export async function rootMetadata(): Promise<Metadata> {
     title,
     description,
     applicationName: name,
-    keywords: keywords.length ? keywords : undefined,
     // No `alternates` here on purpose. A canonical set on the root layout is
     // inherited by every route and resolves to the same URL for all of them,
     // which tells a crawler the whole site is one page duplicated. Each route
@@ -182,7 +180,9 @@ export async function pageMetadata(input: {
 }): Promise<Metadata> {
   const s = await seoStrings();
   const origin = originFrom(s);
-  const { path, title, description, openGraph } = input;
+  const { path, openGraph } = input;
+  const title = plain(input.title);
+  const description = input.description && plain(input.description);
 
   // A page with its own artwork uses it; everything else falls back to the card.
   const images = openGraph?.images ?? ogImage(s, origin);
@@ -193,7 +193,7 @@ export async function pageMetadata(input: {
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      siteName: pick(s, "seo.site.name", "رهیــــاد"),
+      siteName: plain(pick(s, "seo.site.name", BRAND)),
       locale: "fa_IR",
       url: path,
       title,
@@ -227,7 +227,7 @@ function toUrls(images: OpenGraph["images"]): string[] | undefined {
  * brand as an entity — name, logo, contact — instead of a bare blue link.
  */
 export function organizationJsonLd(s: SiteStrings, origin: string) {
-  const name = pick(s, "seo.site.name", "رهیــــاد");
+  const name = plain(pick(s, "seo.site.name", BRAND));
   // The same profile links the /contact page lists. `sameAs` is how a search
   // engine ties those accounts to this organisation rather than treating each
   // as an unrelated page.
@@ -237,19 +237,12 @@ export function organizationJsonLd(s: SiteStrings, origin: string) {
     "contact.social.behance",
   ]
     .map((k) => pick(s, k, ""))
-    // A bare "https://instagram.com/" is the seed placeholder, not a profile;
-    // claiming it as the studio's account is worse than claiming nothing.
-    .filter((v) => {
-      try {
-        return v.startsWith("http") && new URL(v).pathname.length > 1;
-      } catch {
-        return false;
-      }
-    });
+    .filter(isProfileUrl);
 
   return {
     "@context": "https://schema.org",
     "@type": pick(s, "seo.organization.type", "Organization"),
+    "@id": organizationId(origin),
     name,
     url: origin,
     logo: absolute(origin, "/assets/images/logo.svg"),
@@ -266,4 +259,42 @@ export function organizationJsonLd(s: SiteStrings, origin: string) {
       : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
   };
+}
+
+/** One id for the studio, so posts and pages point at the same Organization node. */
+export const organizationId = (origin: string) => `${origin}/#organization`;
+
+/** The site itself, next to the Organization on the home page. */
+export function websiteJsonLd(s: SiteStrings, origin: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: plain(pick(s, "seo.site.name", BRAND)),
+    url: origin,
+    inLanguage: "fa-IR",
+    publisher: { "@id": organizationId(origin) },
+  };
+}
+
+/** Home → section → page, as search results show the path. */
+export function breadcrumbJsonLd(origin: string, items: [name: string, path: string][]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [[BRAND, "/"] as const, ...items].map(([name, path], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: plain(name),
+      item: absolute(origin, path),
+    })),
+  };
+}
+
+/** A real profile link, not the bare "https://instagram.com/" placeholder: claiming that is worse than claiming nothing. */
+export function isProfileUrl(v: string): boolean {
+  try {
+    return v.startsWith("http") && new URL(v).pathname.length > 1;
+  } catch {
+    return false;
+  }
 }

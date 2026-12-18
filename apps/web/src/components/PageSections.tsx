@@ -12,6 +12,7 @@ import LogoMarquee from "@/components/LogoMarquee";
 import MemberMedia from "@/components/MemberMedia";
 import type { HomeContent } from "@rahyad/core";
 import { pick } from "@rahyad/core/strings";
+import { ArrowIcon } from "@/components/Icons";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -363,7 +364,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
                 label={pick(t, "services.linkLabel", "همه‌ی خدمات")}
               >
                 {pick(t, "services.linkLabel", "همه‌ی خدمات")}
-                <span aria-hidden="true">←</span>
+                <ArrowIcon />
               </TxLink>
             </div>
 
@@ -420,7 +421,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
                           accent={s.accent}
                         >
                           {pick(t, "services.rowCta", "جزئیات بیشتر")}
-                          <span aria-hidden="true">←</span>
+                          <ArrowIcon />
                         </TxLink>
 
                         <div className="service-tags">
@@ -450,7 +451,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
               <h2 className="headline">{pick(t, "work.heading", "کارهای منتخب")}</h2>
               <Link className="ghost-link" href={pick(t, "work.linkHref", "/projects")}>
                 {pick(t, "work.linkLabel", "همه‌ی پروژه‌ها")}
-                <span aria-hidden="true">←</span>
+                <ArrowIcon />
               </Link>
             </div>
 

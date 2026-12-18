@@ -17,7 +17,9 @@ import {
   pick,
   type SiteProject,
 } from "@rahyad/core";
-import { pageMetadata } from "@/lib/seo";
+import { BRAND, breadcrumbJsonLd, originFrom, pageMetadata } from "@/lib/seo";
+import { ArrowIcon } from "@/components/Icons";
+import JsonLd from "@/components/JsonLd";
 
 export async function generateStaticParams() {
   const projects = await getAllProjects();
@@ -31,11 +33,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProjectBySlug(slug);
-  if (!p) return { title: "پروژه | رهیــــاد" };
+  if (!p) return { title: `نمونه‌کار | ${BRAND}` };
 
   return pageMetadata({
     path: `/projects/${p.slug}`,
-    title: `${p.title} | رهیــــاد`,
+    title: `${p.title}، ${p.cat} | ${BRAND}`,
     description: p.summary,
     openGraph: {
       // `article` rather than `website`: a case study is a dated piece of work
@@ -74,7 +76,7 @@ function CaseFilm({ project }: { project: SiteProject }) {
       >
         <source src={project.film.url} type={project.film.type} />
       </video>
-      <figcaption>ویدیوی معرفی — {project.title}</figcaption>
+      <figcaption>ویدیوی معرفی: {project.title}</figcaption>
     </figure>
   );
 }
@@ -108,8 +110,9 @@ export default async function ProjectPage({
 
   return (
     <main className="page-case">
+      <JsonLd data={breadcrumbJsonLd(originFrom(strings), [["نمونه‌کارها", "/projects"], [p.title, `/projects/${p.slug}`]])} />
       <TxLink href="/projects" label="پروژه‌ها" className="case-back">
-        <span aria-hidden="true">←</span> همه‌ی پروژه‌ها
+        <ArrowIcon /> همه‌ی پروژه‌ها
       </TxLink>
 
       <ProjectHero
@@ -158,7 +161,7 @@ export default async function ProjectPage({
                       className="case-service-chip"
                     >
                       {s.title}
-                      <span aria-hidden="true">←</span>
+                      <ArrowIcon />
                     </TxLink>
                   </li>
                 ))}

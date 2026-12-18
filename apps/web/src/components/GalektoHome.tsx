@@ -313,7 +313,7 @@ export default function GalektoHome({ rail }: { rail?: RailItem[] }) {
 
       {/* Portrait + name */}
       <main id="mainContent">
-        <h1 className="sr-only">رهیــــاد — آژانس خلاقیت</h1>
+        <h1 className="sr-only">رهیاد، آژانس خلاقیت و طراحی برند در تهران</h1>
         <div className="slide-group" id="slideGroup" aria-hidden="true">
           <div className="portrait-section portrait-section--video" id="portraitSection">
             <div className="portrait-frame" id="portraitFrame">

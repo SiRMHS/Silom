@@ -76,7 +76,7 @@ export default function SideRail({ items }: { items?: RailItem[] }) {
           onClick={(e) => go(e, item)}
           className={`rail-link rail-link--${item.side}`}
           style={{ ["--accent" as string]: item.accent }}
-          aria-label={`${item.label} — ${item.caption}`}
+          aria-label={`${item.label}، ${item.caption}`}
         >
           <span className="rail-index" aria-hidden="true">
             {item.index}

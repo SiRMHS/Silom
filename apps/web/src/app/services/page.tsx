@@ -24,11 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await seoStrings();
   return pageMetadata({
     path: "/services",
-    title: pick(s, "seo.services.title", "خدمات | رهیــــاد"),
+    title: pick(s, "seo.services.title", "خدمات رهیاد | هویت برند، طراحی سایت، ویدیو و استراتژی"),
     description: pick(
       s,
       "seo.services.description",
-      "خدمات آژانس خلاقیت رهیاد — از هویت برند و طراحی وب تا تولید محتوا و استراتژی رشد.",
+      "چهار خدمت آژانس خلاقیت رهیاد: طراحی هویت برند، طراحی و ساخت سایت، تولید ویدیو و محتوا، و استراتژی رشد؛ هر کدام با روند کار، نمونه‌کار و پرسش‌های رایج.",
     ),
   });
 }
