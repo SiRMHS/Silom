@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await seoStrings();
   return pageMetadata({
     path: "/magazine",
-    title: pick(s, "seo.magazine.title", "مجله | رهیــــاد"),
+    title: pick(s, "seo.magazine.title", "مجله‌ی رهیاد | یادداشت‌هایی درباره‌ی برند، طراحی و کمپین"),
     description: pick(s, "seo.magazine.description", "نوشته‌ها و یادداشت‌های تیم رهیاد"),
   });
 }

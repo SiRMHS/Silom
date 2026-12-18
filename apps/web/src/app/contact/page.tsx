@@ -4,17 +4,18 @@ import BottomNav from "@/components/BottomNav";
 import ContactPageForm from "@/components/ContactPageForm";
 import SiteFooter from "@/components/SiteFooter";
 import { getContactContent, getFooterWords, getServiceCards, pick } from "@rahyad/core";
-import { pageMetadata, seoStrings } from "@/lib/seo";
+import { isProfileUrl, pageMetadata, seoStrings } from "@/lib/seo";
+import { ExternalIcon } from "@/components/Icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await seoStrings();
   return pageMetadata({
     path: "/contact",
-    title: pick(s, "seo.contact.title", "تماس با ما | رهیــــاد"),
+    title: pick(s, "seo.contact.title", "تماس با رهیاد | سفارش طراحی برند، سایت و ویدیو"),
     description: pick(
       s,
       "seo.contact.description",
-      "با تیم رهیاد در تماس باشید — فرم تماس، نشانی استودیو و معرفی اعضای تیم.",
+      "برای شروع پروژه‌ی برند، سایت یا ویدیو، فرم رهیاد را پر کنید یا تماس بگیرید. استودیوی ما در تهران است؛ شنبه تا چهارشنبه، ۹ تا ۱۸.",
     ),
   });
 }
@@ -48,7 +49,7 @@ export default async function ContactPage() {
 
   // A channel with nothing behind it is left out rather than printed empty —
   // an "ایمیل: —" row reads as a studio that lost its address.
-  const socials = SOCIALS.map((s) => ({ ...s, href: pick(t, s.key) })).filter((s) => s.href);
+  const socials = SOCIALS.map((s) => ({ ...s, href: pick(t, s.key) })).filter((s) => isProfileUrl(s.href));
 
   return (
     <main className="page-contact">
@@ -123,7 +124,7 @@ export default async function ContactPage() {
                         rel="noreferrer noopener"
                       >
                         {s.label}
-                        <span aria-hidden="true">↗</span>
+                        <ExternalIcon />
                       </a>
                     </li>
                   ))}

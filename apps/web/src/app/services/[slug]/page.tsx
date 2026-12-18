@@ -19,7 +19,9 @@ import {
   getStrings,
   pick,
 } from "@rahyad/core";
-import { pageMetadata } from "@/lib/seo";
+import { BRAND, breadcrumbJsonLd, originFrom, pageMetadata } from "@/lib/seo";
+import { ChevronIcon } from "@/components/Icons";
+import JsonLd from "@/components/JsonLd";
 
 /**
  * One service, at full length.
@@ -47,11 +49,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const s = await getServiceBySlug(slug);
-  if (!s) return { title: "خدمات | رهیــــاد" };
+  if (!s) return { title: `خدمات ${BRAND}` };
 
   return pageMetadata({
     path: `/services/${s.slug}`,
-    title: `${s.title} | رهیــــاد`,
+    title: `${s.title} | آژانس خلاقیت ${BRAND}`,
     description: s.excerpt || s.body,
     openGraph: {
       images: s.image ? [{ url: s.image, alt: s.imageAlt || s.title }] : undefined,
@@ -90,12 +92,13 @@ export default async function ServicePage({
     serviceType: service.tags,
     provider: {
       "@type": "Organization",
-      name: pick(t, "brand.name", "رهیاد"),
+      name: BRAND,
     },
   };
 
   return (
     <main className="page-service" style={{ ["--c" as string]: service.accent }}>
+      <JsonLd data={breadcrumbJsonLd(originFrom(t), [["خدمات", "/services"], [service.title, `/services/${service.slug}`]])} />
       <ServiceHero
         accent={service.accent}
         index={service.index}
@@ -167,7 +170,7 @@ export default async function ServicePage({
               <source src={service.film.url} type={service.film.type} />
             </video>
             <figcaption>
-              {pick(t, "services.filmCaption", "ویدیوی معرفی")} — {service.title}
+              {pick(t, "services.filmCaption", "ویدیوی معرفی")}: {service.title}
             </figcaption>
           </figure>
         )}
@@ -185,7 +188,7 @@ export default async function ServicePage({
           note={pick(
             t,
             "services.work.note",
-            "پروژه‌هایی که همین خدمت را گرفته‌اند — هر کارت، صفحه‌ی کامل خودش را باز می‌کند.",
+            "پروژه‌هایی که همین خدمت را گرفته‌اند. هر کارت صفحه‌ی کامل خودش را باز می‌کند.",
           )}
           emptyText={pick(
             t,
@@ -245,9 +248,7 @@ export default async function ServicePage({
                       {o.index}
                     </span>
                     <span className="sv-others-title">{o.title}</span>
-                    <span className="sv-others-arrow" aria-hidden="true">
-                      ←
-                    </span>
+                    <ChevronIcon className="sv-others-arrow" />
                   </TxLink>
                 </li>
               ))}
@@ -258,12 +259,7 @@ export default async function ServicePage({
 
       <SiteFooter words={footerWords} strings={t} />
 
-      <script
-        type="application/ld+json"
-        // Serialised, not interpolated: the copy is editor input, and a stray
-        // </script> in it would otherwise close this tag.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
 
       {/* The same fixed chrome as every other inner page: the wordmark parked
           in the start corner and the dock at the foot. The jump bar reserves

@@ -111,7 +111,7 @@ export default function SiteFooter({
 
         <div className={`footer-meta${revealedByPage ? " js-reveal" : ""}`}>
           <span>{pick(t, "footer.location")}</span>
-          <span aria-hidden="true">•</span>
+          <span className="soft-dot" aria-hidden="true" />
           <span>{pick(t, "footer.copyright")}</span>
         </div>
       </div>

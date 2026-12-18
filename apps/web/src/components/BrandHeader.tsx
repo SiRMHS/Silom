@@ -4,6 +4,7 @@ import Link from "next/link";
 import TxLink from "@/components/TxLink";
 import { cn } from "@/lib/utils";
 import { useChromeVisibility } from "@/hooks/useChromeVisibility";
+import { ChevronIcon } from "@/components/Icons";
 
 /**
  * The fixed top chrome: the wordmark on the start edge and one call to action
@@ -51,7 +52,7 @@ export default function BrandHeader({
         <Link
           href="/"
           className="group relative inline-flex items-center px-2 py-1"
-          aria-label="رهیــــاد — صفحه اصلی"
+          aria-label="رهیاد، صفحه‌ی اصلی"
         >
           {/* white + difference = dark on the light hero, light on the dark footer */}
           <span
@@ -81,7 +82,7 @@ export default function BrandHeader({
         >
           <TxLink href={ctaHref} label={ctaLabel} className="chrome-cta">
             {ctaLabel}
-            <span aria-hidden="true">←</span>
+            <ChevronIcon />
           </TxLink>
         </div>
       )}

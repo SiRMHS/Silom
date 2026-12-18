@@ -18,7 +18,9 @@ import {
   getStrings,
   pick,
 } from "@rahyad/core";
-import { pageMetadata } from "@/lib/seo";
+import { BRAND, absolute, breadcrumbJsonLd, organizationId, originFrom, pageMetadata } from "@/lib/seo";
+import { ChevronIcon } from "@/components/Icons";
+import JsonLd from "@/components/JsonLd";
 
 export async function generateStaticParams() {
   const posts = await getPosts();
@@ -32,10 +34,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
-  if (!post) return { title: "مجله | رهیــــاد" };
+  if (!post) return { title: `مجله‌ی ${BRAND}` };
   return pageMetadata({
     path: `/magazine/${post.slug}`,
-    title: `${post.title} | مجله‌ی رهیــــاد`,
+    title: `${post.title} | مجله‌ی ${BRAND}`,
     description: post.excerpt,
     openGraph: {
       type: "article",
@@ -58,6 +60,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   if (!post) notFound();
 
   const comments = await getPostComments(post.slug);
+  const origin = originFrom(strings);
 
   // Newest first, so "the next thing to read" is the older neighbour, and the
   // newer one is offered only when this is already the oldest post.
@@ -65,10 +68,25 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main className="page-post" style={{ ["--c" as string]: post.accent }}>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.excerpt || undefined,
+          datePublished: post.publishedAt ?? undefined,
+          image: post.cover ? absolute(origin, post.cover.url) : undefined,
+          inLanguage: "fa-IR",
+          mainEntityOfPage: absolute(origin, `/magazine/${post.slug}`),
+          author: { "@id": organizationId(origin) },
+          publisher: { "@id": organizationId(origin) },
+        }}
+      />
+      <JsonLd data={breadcrumbJsonLd(origin, [["مجله", "/magazine"], [post.title, `/magazine/${post.slug}`]])} />
       <ReadingProgress />
 
       <TxLink href="/magazine" label="مجله" className="case-back">
-        <span aria-hidden="true">←</span> همه‌ی نوشته‌ها
+        <ChevronIcon /> همه‌ی نوشته‌ها
       </TxLink>
 
       {/* Full-bleed cover whose bottom edge dissolves into the paper instead of

@@ -127,7 +127,7 @@ export default function TeamTable({
                 </td>
                 {/* An unfilled city still gets a cell, so the columns hold */}
                 <td className="tteam-loc" role="cell">
-                  {m.location || "—"}
+                  {m.location}
                 </td>
               </tr>
             ))}

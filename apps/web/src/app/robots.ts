@@ -4,9 +4,7 @@ import { seoStrings, indexable, originFrom } from "@/lib/seo";
 /**
  * /robots.txt
  *
- * The admin panel and the upload endpoint are kept out of the index — not as a
- * security measure (they have their own auth) but because a login form ranking
- * for the studio's name is a bad search result.
+ * /api holds only the CMS refresh hook, which has nothing to index.
  *
  * The whole site can be closed off from the panel with `seo.robots.indexable`,
  * for the window between the domain going live and the site being ready to be
@@ -24,9 +22,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/admin/", "/api/"],
+      disallow: "/api/",
     },
     sitemap: `${origin}/sitemap.xml`,
-    host: origin,
   };
 }

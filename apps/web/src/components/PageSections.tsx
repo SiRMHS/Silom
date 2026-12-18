@@ -12,6 +12,7 @@ import LogoMarquee from "@/components/LogoMarquee";
 import MemberMedia from "@/components/MemberMedia";
 import type { HomeContent } from "@rahyad/core";
 import { pick } from "@rahyad/core/strings";
+import { ChevronIcon } from "@/components/Icons";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -363,7 +364,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
                 label={pick(t, "services.linkLabel", "همه‌ی خدمات")}
               >
                 {pick(t, "services.linkLabel", "همه‌ی خدمات")}
-                <span aria-hidden="true">←</span>
+                <ChevronIcon />
               </TxLink>
             </div>
 
@@ -420,7 +421,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
                           accent={s.accent}
                         >
                           {pick(t, "services.rowCta", "جزئیات بیشتر")}
-                          <span aria-hidden="true">←</span>
+                          <ChevronIcon />
                         </TxLink>
 
                         <div className="service-tags">
@@ -450,7 +451,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
               <h2 className="headline">{pick(t, "work.heading", "کارهای منتخب")}</h2>
               <Link className="ghost-link" href={pick(t, "work.linkHref", "/projects")}>
                 {pick(t, "work.linkLabel", "همه‌ی پروژه‌ها")}
-                <span aria-hidden="true">←</span>
+                <ChevronIcon />
               </Link>
             </div>
 
@@ -473,7 +474,7 @@ export default function PageSections({ content }: { content: HomeContent }) {
                     <span className="work-open" aria-hidden="true">
                       {pick(t, "work.cardCta", "مشاهده")}
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M19 12H5M11 18l-6-6 6-6" />
+                        <path d="M15 5l-7 7 7 7" />
                       </svg>
                     </span>
                     <span className="work-year" aria-hidden="true">

@@ -7,6 +7,7 @@ import TeamTable from "@/components/TeamTable";
 import Testimonials from "@/components/Testimonials";
 import { getTeamContent, pick } from "@rahyad/core";
 import { pageMetadata, seoStrings } from "@/lib/seo";
+import { ExternalIcon } from "@/components/Icons";
 
 /**
  * The studio, described by the lists it already keeps.
@@ -30,11 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await seoStrings();
   return pageMetadata({
     path: "/team",
-    title: pick(s, "seo.team.title", "تیم ما | رهیــــاد"),
+    title: pick(s, "seo.team.title", "تیم رهیاد | استودیوی طراحی و خلاقیت در تهران"),
     description: pick(
       s,
       "seo.team.description",
-      "استودیوی رهیاد — مشتریان، توانمندی‌ها و آدم‌هایی که کار را انجام می‌دهند.",
+      "آدم‌های رهیاد، توانمندی‌های استودیو، برندهایی که با آن‌ها کار کرده‌ایم و حرف مشتری‌ها درباره‌ی کار ما.",
     ),
   });
 }
@@ -55,7 +56,7 @@ export default async function TeamPage() {
         <header className="mag-head">
           <p className="mag-eyebrow">{pick(t, "team.hub.eyebrow", "استودیو")}</p>
           <h1 className="mag-title">
-            {pick(t, "team.hub.title", "راهبرد، طراحی و ساخت — زیر یک سقف")}
+            {pick(t, "team.hub.title", "راهبرد، طراحی و ساخت، زیر یک سقف")}
           </h1>
           <p className="mag-intro">
             {pick(
@@ -200,7 +201,7 @@ export default async function TeamPage() {
             {ctaLabel && (
               <Link className="tcta-link" href={ctaHref}>
                 {ctaLabel}
-                <span aria-hidden="true">↗</span>
+                <ExternalIcon />
               </Link>
             )}
           </div>

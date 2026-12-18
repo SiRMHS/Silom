@@ -251,7 +251,7 @@ export default function ProjectsCanvas({ projects }: { projects: SiteProject[] }
                   className="pc-card"
                   onClick={(e) => openProject(e, p)}
                   onPointerEnter={() => router.prefetch(`/projects/${p.slug}`)}
-                  aria-label={`${p.title} — ${p.cat}`}
+                  aria-label={`${p.title}، ${p.cat}`}
                   style={{
                     ["--c" as string]: p.color,
                     gridColumn: `${p.c + 1} / span ${p.w}`,

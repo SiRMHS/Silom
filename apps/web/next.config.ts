@@ -11,6 +11,22 @@ const cmsUrl = (process.env.NEXT_PUBLIC_CMS_API_URL || "https://api.rahyad.com")
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  poweredByHeader: false,
+
+  // HTTPS only from the first visit on; no MIME sniffing; nobody frames the site.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
 
   // Emits a self-contained apps/web/.next/standalone/apps/web/server.js with
   // only the traced dependencies, so the Docker image doesn't need node_modules
