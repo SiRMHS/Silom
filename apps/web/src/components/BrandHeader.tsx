@@ -4,7 +4,7 @@ import Link from "next/link";
 import TxLink from "@/components/TxLink";
 import { cn } from "@/lib/utils";
 import { useChromeVisibility } from "@/hooks/useChromeVisibility";
-import { ArrowIcon } from "@/components/Icons";
+import { ChevronIcon } from "@/components/Icons";
 
 /**
  * The fixed top chrome: the wordmark on the start edge and one call to action
@@ -82,7 +82,7 @@ export default function BrandHeader({
         >
           <TxLink href={ctaHref} label={ctaLabel} className="chrome-cta">
             {ctaLabel}
-            <ArrowIcon />
+            <ChevronIcon />
           </TxLink>
         </div>
       )}

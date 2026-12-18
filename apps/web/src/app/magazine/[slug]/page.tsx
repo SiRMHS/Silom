@@ -19,7 +19,7 @@ import {
   pick,
 } from "@rahyad/core";
 import { BRAND, absolute, breadcrumbJsonLd, organizationId, originFrom, pageMetadata } from "@/lib/seo";
-import { ArrowIcon } from "@/components/Icons";
+import { ChevronIcon } from "@/components/Icons";
 import JsonLd from "@/components/JsonLd";
 
 export async function generateStaticParams() {
@@ -86,7 +86,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <ReadingProgress />
 
       <TxLink href="/magazine" label="مجله" className="case-back">
-        <ArrowIcon /> همه‌ی نوشته‌ها
+        <ChevronIcon /> همه‌ی نوشته‌ها
       </TxLink>
 
       {/* Full-bleed cover whose bottom edge dissolves into the paper instead of

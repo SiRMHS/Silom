@@ -3847,6 +3847,18 @@ figure.case-plate {
   background: rgba(255, 255, 255, 0.6);
 }
 
+/* The separator between short facts (footer, team table): a small soft square, drawn rather than typed */
+.soft-dot,
+.tteam-loc:not(:empty)::before {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 1.5px;
+  background: currentColor;
+  vertical-align: middle;
+  opacity: 0.45;
+}
+
 /* Icons from components/Icons.tsx: sit on the text's baseline inside inline links, never shrink inside flex ones */
 .icon {
   flex-shrink: 0;
@@ -5567,17 +5579,9 @@ figure.case-plate {
     font-size: 0.88rem;
   }
 
-  /* drawn, not typed: a soft square between role and city */
   .tteam-loc:not(:empty)::before {
     content: "";
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    border-radius: 1.5px;
-    background: currentColor;
-    vertical-align: middle;
     margin-inline: 8px;
-    opacity: 0.45;
   }
 
   .tteam-thumb {

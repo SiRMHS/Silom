@@ -18,7 +18,7 @@ import {
   type SiteProject,
 } from "@rahyad/core";
 import { BRAND, breadcrumbJsonLd, originFrom, pageMetadata } from "@/lib/seo";
-import { ArrowIcon } from "@/components/Icons";
+import { ChevronIcon } from "@/components/Icons";
 import JsonLd from "@/components/JsonLd";
 
 export async function generateStaticParams() {
@@ -112,7 +112,7 @@ export default async function ProjectPage({
     <main className="page-case">
       <JsonLd data={breadcrumbJsonLd(originFrom(strings), [["نمونه‌کارها", "/projects"], [p.title, `/projects/${p.slug}`]])} />
       <TxLink href="/projects" label="پروژه‌ها" className="case-back">
-        <ArrowIcon /> همه‌ی پروژه‌ها
+        <ChevronIcon /> همه‌ی پروژه‌ها
       </TxLink>
 
       <ProjectHero
@@ -161,7 +161,7 @@ export default async function ProjectPage({
                       className="case-service-chip"
                     >
                       {s.title}
-                      <ArrowIcon />
+                      <ChevronIcon />
                     </TxLink>
                   </li>
                 ))}

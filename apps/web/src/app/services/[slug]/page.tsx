@@ -20,7 +20,7 @@ import {
   pick,
 } from "@rahyad/core";
 import { BRAND, breadcrumbJsonLd, originFrom, pageMetadata } from "@/lib/seo";
-import { ArrowIcon } from "@/components/Icons";
+import { ChevronIcon } from "@/components/Icons";
 import JsonLd from "@/components/JsonLd";
 
 /**
@@ -248,7 +248,7 @@ export default async function ServicePage({
                       {o.index}
                     </span>
                     <span className="sv-others-title">{o.title}</span>
-                    <ArrowIcon className="sv-others-arrow" />
+                    <ChevronIcon className="sv-others-arrow" />
                   </TxLink>
                 </li>
               ))}
