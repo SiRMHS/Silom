@@ -178,8 +178,8 @@ export default async function ProjectPage({
                 <span className="case-num">{faIndex(i)}</span>
                 {s.h}
               </h2>
-              {/* Rich text from the panel. Sanitised on save — see
-                  lib/admin/sanitize.ts — never rendered raw from the client. */}
+              {/* Rich text from the panel. Sanitised by cms-core on save
+                  (its rich-text schema) — never rendered raw from the client. */}
               <div
                 className="case-p case-rich"
                 dangerouslySetInnerHTML={{ __html: s.p }}

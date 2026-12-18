@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { submitContact } from "@/app/contact-actions";
+import { submitContact } from "@/lib/cms-forms";
 import { pick, type SiteStrings } from "@rahyad/core/strings";
 
 /**
@@ -173,7 +173,7 @@ export default function ContactForm({ strings }: { strings: SiteStrings }) {
       input.style.caretColor = "";
     }
 
-    // Lands in the admin panel's inbox. A failure here is deliberately not
+    // Lands in the CMS inbox («پیام‌ها»). A failure here is deliberately not
     // surfaced: the dust has already played, and re-showing the field would
     // read as the message being lost rather than retried.
     try {

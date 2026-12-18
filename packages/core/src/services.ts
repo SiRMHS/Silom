@@ -1,30 +1,16 @@
 import "server-only";
 
-import { db } from "@rahyad/db";
-import { toFaqs, type Faq } from "./faq";
-import {
-  projectSelect,
-  toSections,
-  toSiteProject,
-  type Section,
-  type SiteProject,
-} from "./content";
+import { projectsOf, toDock, type Section, type SiteProject } from "./content";
+import { gallery, htmlSections, lines, siteData, str, textFaqs, videoType, type Item, type SiteData } from "./cms";
+import type { Faq } from "./faq";
 
 /**
- * Services, read the same way the rest of the site is read.
+ * Services, read from cms-core like the rest of the site (the «خدمات» page's list).
  *
- * One `Service` row is three things: a row in the home page's accordion, a card
- * on the /services hub, and the landing page that card opens. The hub only ever
- * needs the card's worth of columns, so it takes them and leaves the sections,
- * gallery and film on the landing page's own query.
- *
- * The projects shown on a landing page are not stored on the service: they are
- * looked up through the `ProjectService` join in project order, so a case study
- * filed under a service appears there the moment it is filed, and disappears
- * when it is hidden.
+ * One service is three things: a row in the home page's accordion, a card on the /services hub, and the
+ * landing page that card opens. The projects shown on a landing page are the visible projects that list the
+ * service's slug, in project order.
  */
-
-const IMAGE = { select: { url: true, alt: true } } as const;
 
 /** Enough of a service to draw its card — the hub and the related rails. */
 export type ServiceCard = {
@@ -56,93 +42,40 @@ export type SiteService = ServiceCard & {
   projects: SiteProject[];
 };
 
-const cardColumns = {
-  id: true,
-  slug: true,
-  indexLabel: true,
-  title: true,
-  body: true,
-  tags: true,
-  accent: true,
-  image: IMAGE,
-  film: { select: { url: true, mimeType: true } },
-} as const;
-
-type CardRow = {
-  id: string;
-  slug: string;
-  indexLabel: string;
-  title: string;
-  body: string;
-  tags: string[];
-  accent: string;
-  image: { url: string; alt: string } | null;
-  film: { url: string; mimeType: string } | null;
+const toCard = (s: Item, projectCount: number): ServiceCard => {
+  const image = str(s.image) || null;
+  const film = str(s.film);
+  return {
+    id: str(s.slug),
+    slug: str(s.slug),
+    index: str(s.indexLabel),
+    title: str(s.title),
+    body: str(s.body),
+    tags: lines(s.tags),
+    accent: str(s.accent),
+    image,
+    imageAlt: str(s.title),
+    // The hero still doubles as the film's poster frame, so a clip never opens on a black rectangle.
+    film: film ? { url: film, type: videoType(film), poster: image } : null,
+    projectCount,
+  };
 };
 
-const toCard = (s: CardRow, projectCount: number): ServiceCard => ({
-  id: s.id,
-  slug: s.slug,
-  index: s.indexLabel,
-  title: s.title,
-  body: s.body,
-  tags: s.tags,
-  accent: s.accent,
-  image: s.image?.url ?? null,
-  imageAlt: s.image?.alt ?? "",
-  // The hero still doubles as the film's poster frame, so a clip never opens
-  // on a black rectangle while it buffers.
-  film: s.film ? { url: s.film.url, type: s.film.mimeType, poster: s.image?.url ?? null } : null,
-  projectCount,
-});
-
-/**
- * How many visible case studies each service has, keyed by service id.
- *
- * Counted in one grouped query rather than per card: the hub draws every
- * service, and a count each would be a query each.
- */
-async function projectCounts(): Promise<Map<string, number>> {
-  const rows = await db.projectService.groupBy({
-    by: ["serviceId"],
-    where: { project: { visible: true } },
-    _count: { projectId: true },
-  });
-  return new Map(rows.map((r) => [r.serviceId, r._count.projectId]));
-}
+const projectsFor = (d: SiteData, slug: string) => projectsOf(d).filter((p) => p.services.some((s) => s.slug === slug));
 
 /** Every visible service as a card, in panel order. */
 export async function getServiceCards(): Promise<ServiceCard[]> {
-  const [rows, counts] = await Promise.all([
-    db.service.findMany({
-      where: { visible: true },
-      orderBy: [{ order: "asc" }, { id: "asc" }],
-      select: cardColumns,
-    }),
-    projectCounts(),
-  ]);
-
-  return rows.map((s) => toCard(s, counts.get(s.id) ?? 0));
+  const d = await siteData();
+  return d.list("services").map((s) => toCard(s, projectsFor(d, str(s.slug)).length));
 }
 
 /** The /services hub: its copy, the cards, and the bottom dock. */
 export async function getServicesContent() {
-  const [settings, cards, dock] = await Promise.all([
-    db.setting.findMany({ select: { key: true, value: true } }),
-    getServiceCards(),
-    db.dockLink.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { id: "asc" }] }),
-  ]);
-
+  const d = await siteData();
   return {
-    strings: Object.fromEntries(settings.map((r) => [r.key, r.value])) as Record<string, string>,
-    services: cards,
-    dock: dock.map((x) => ({
-      id: x.id,
-      label: x.label,
-      href: x.href,
-      txLabel: x.txLabel,
-      txColor: x.txColor,
-    })),
+    strings: d.strings,
+    services: d.list("services").map((s) => toCard(s, projectsFor(d, str(s.slug)).length)),
+    dock: d.list("dock").map(toDock),
   };
 }
 
@@ -150,56 +83,24 @@ export type ServicesContent = Awaited<ReturnType<typeof getServicesContent>>;
 
 /** Slugs of every visible service — for generateStaticParams and link lists. */
 export async function getServiceSlugs(): Promise<string[]> {
-  const rows = await db.service.findMany({
-    where: { visible: true },
-    orderBy: [{ order: "asc" }, { id: "asc" }],
-    select: { slug: true },
-  });
-  return rows.map((r) => r.slug);
+  return (await siteData()).list("services").map((s) => str(s.slug));
 }
 
-/**
- * One landing page, or null when the slug is unknown or the service is hidden.
- *
- * The related projects are a second query rather than a nested include: they
- * come back in the same shape every other project list on the site uses, so the
- * cards on a service page and the cards on the home page are literally the same
- * component reading the same fields.
- */
+/** One landing page, or null when the slug is unknown or the service is hidden. */
 export async function getServiceBySlug(slug: string): Promise<SiteService | null> {
-  const row = await db.service.findUnique({
-    where: { slug },
-    include: {
-      image: IMAGE,
-      film: { select: { url: true, mimeType: true } },
-      gallery: {
-        orderBy: [{ order: "asc" }, { id: "asc" }],
-        select: { media: { select: { url: true, alt: true, width: true, height: true } } },
-      },
-    },
-  });
-  if (!row || !row.visible) return null;
-
-  const projects = await db.project.findMany({
-    where: { visible: true, services: { some: { serviceId: row.id } } },
-    ...projectSelect,
-  });
-
+  const d = await siteData();
+  const row = d.list("services").find((s) => s.slug === slug);
+  if (!row) return null;
+  const projects = projectsFor(d, slug);
   return {
     ...toCard(row, projects.length),
-    headline: row.headline,
-    excerpt: row.excerpt,
-    sections: toSections(row.sections),
-    faqs: toFaqs(row.faqs),
-    ctaTitle: row.ctaTitle,
-    ctaNote: row.ctaNote,
-    // `film` arrives on the card, so it is not spelled out again here.
-    gallery: row.gallery.map((g) => ({
-      url: g.media.url,
-      alt: g.media.alt,
-      width: g.media.width,
-      height: g.media.height,
-    })),
-    projects: projects.map(toSiteProject),
+    headline: str(row.headline),
+    excerpt: str(row.excerpt),
+    sections: htmlSections(row.sections),
+    faqs: textFaqs(row.faqs),
+    ctaTitle: str(row.ctaTitle),
+    ctaNote: str(row.ctaNote),
+    gallery: gallery(row.gallery),
+    projects,
   };
 }

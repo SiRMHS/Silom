@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { submitComment } from "@/app/magazine/comment-actions";
+import { submitComment } from "@/lib/cms-forms";
 import { faDate, faNumber, isoDay } from "@/lib/fa-date";
 import type { PostComment } from "@rahyad/core";
 
@@ -87,6 +87,22 @@ export default function PostComments({
               maxLength={60}
               required
               autoComplete="name"
+            />
+          </div>
+
+          <div className="comment-field">
+            <label className="comment-label" htmlFor="comment-email">
+              ایمیل <span className="comment-label-note">(نمایش داده نمی‌شود)</span>
+            </label>
+            <input
+              id="comment-email"
+              name="email"
+              type="email"
+              dir="ltr"
+              className="comment-input"
+              maxLength={200}
+              required
+              autoComplete="email"
             />
           </div>
 

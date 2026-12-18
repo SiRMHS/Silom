@@ -9,8 +9,8 @@ import { seoStrings, indexable, originFrom } from "@/lib/seo";
  * hidden in the panel drops out of the sitemap in the same edit — a sitemap
  * listing URLs that 404 is worse than no sitemap.
  *
- * Like the pages, this is generated at build time and refreshed by the
- * `revalidatePath` calls the admin actions already make.
+ * Like the pages, this is generated at build time and refreshed when the
+ * CMS calls /api/revalidate after a save.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const s = await seoStrings();

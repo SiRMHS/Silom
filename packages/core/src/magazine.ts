@@ -1,18 +1,13 @@
 import "server-only";
 
-import { db } from "@rahyad/db";
-import { toFaqs, type Faq } from "./faq";
+import { cms, siteData, str } from "./cms";
+import type { Faq } from "./faq";
+import { toDock } from "./content";
 
 /**
- * The magazine — the site's long-form writing.
- *
- * Reads mirror `content.ts`: visible rows only, ordered newest first, with
- * every field already in the shape the pages render. `body` is deliberately
- * left out of list reads so an archive of fifty posts doesn't drag fifty
- * article bodies across the wire.
+ * The magazine — the site's long-form writing, cms-core's blog. Reads mirror `content.ts`: published posts
+ * only, newest first, every field already in the shape the pages render.
  */
-
-const COVER = { select: { url: true, alt: true, width: true, height: true } } as const;
 
 export type PostCover = {
   url: string;
@@ -37,72 +32,6 @@ export type PostSummary = {
 
 export type Post = PostSummary & { body: string; faqs: Faq[] };
 
-const summarySelect = {
-  id: true,
-  slug: true,
-  title: true,
-  excerpt: true,
-  category: true,
-  tags: true,
-  accent: true,
-  readMinutes: true,
-  publishedAt: true,
-  cover: COVER,
-} as const;
-
-type SummaryRow = {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  tags: string[];
-  accent: string;
-  readMinutes: number;
-  publishedAt: Date | null;
-  cover: { url: string; alt: string; width: number | null; height: number | null } | null;
-};
-
-// Dates cross into client components, where a Date instance would have to be
-// serialised anyway — so they leave here as ISO strings.
-const toSummary = (p: SummaryRow): PostSummary => ({
-  id: p.id,
-  slug: p.slug,
-  title: p.title,
-  excerpt: p.excerpt,
-  category: p.category,
-  tags: p.tags,
-  accent: p.accent,
-  readMinutes: p.readMinutes,
-  cover: p.cover,
-  publishedAt: p.publishedAt?.toISOString() ?? null,
-});
-
-/**
- * Newest first, with posts that have no publish date last — a row can only be
- * visible without a date if someone published it before the field was set.
- */
-const LIST_ORDER = [{ publishedAt: "desc" as const }, { createdAt: "desc" as const }];
-
-/** Every published post, for the archive page. */
-export async function getPosts(): Promise<PostSummary[]> {
-  const rows = await db.post.findMany({
-    where: { visible: true },
-    orderBy: LIST_ORDER,
-    select: summarySelect,
-  });
-  return rows.map(toSummary);
-}
-
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const row = await db.post.findUnique({
-    where: { slug },
-    select: { ...summarySelect, body: true, faqs: true, visible: true },
-  });
-  if (!row || !row.visible) return null;
-  return { ...toSummary(row), body: row.body, faqs: toFaqs(row.faqs) };
-}
-
 export type PostComment = {
   id: string;
   author: string;
@@ -111,24 +40,73 @@ export type PostComment = {
   createdAt: string;
 };
 
-/**
- * Approved comments on a post, oldest first so a thread reads top to bottom.
- *
- * Only ever returns approved rows — the moderation queue is the panel's
- * business and must not be reachable from a public page.
- */
-export async function getPostComments(postId: string): Promise<PostComment[]> {
-  const rows = await db.postComment.findMany({
-    where: { postId, approved: true },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, author: true, body: true, createdAt: true },
-  });
-  return rows.map((c) => ({
-    id: c.id,
-    author: c.author,
-    body: c.body,
-    createdAt: c.createdAt.toISOString(),
-  }));
+type JsonText = string | Record<string, unknown> | null | undefined;
+type CmsPost = {
+  id: string;
+  slug: string;
+  title: JsonText;
+  excerpt?: JsonText;
+  contentHtml?: string;
+  featuredImage?: string | null;
+  featuredMedia?: { alt?: string | null; width?: number | null; height?: number | null } | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  faq?: unknown;
+  postCategories?: { category: { title: JsonText } }[];
+};
+
+/** Persian text of a field that may be stored per language */
+const fa = (v: JsonText): string =>
+  typeof v === "string" ? v : v && typeof v === "object" ? str(v.fa ?? Object.values(v).find((x) => typeof x === "string")) : "";
+
+const words = (html: string) => html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+
+const toSummary = (p: CmsPost): PostSummary => {
+  const tags = (p.postCategories ?? []).map((pc) => fa(pc.category.title)).filter(Boolean);
+  return {
+    id: p.id,
+    slug: p.slug,
+    title: fa(p.title),
+    excerpt: fa(p.excerpt),
+    category: tags[0] ?? "",
+    tags,
+    accent: "#ef4444",
+    readMinutes: Math.max(1, Math.round(words(p.contentHtml ?? "") / 200)),
+    cover: p.featuredImage
+      ? {
+          url: p.featuredImage,
+          alt: str(p.featuredMedia?.alt),
+          width: p.featuredMedia?.width ?? null,
+          height: p.featuredMedia?.height ?? null,
+        }
+      : null,
+    publishedAt: p.publishedAt ?? null,
+  };
+};
+
+const toFaq = (v: unknown): Faq[] =>
+  (Array.isArray(v) ? v : [])
+    .map((f) => ({ q: str((f as { question?: unknown })?.question), a: str((f as { answer?: unknown })?.answer) }))
+    .filter((f) => f.q && f.a);
+
+/** Every published post, newest first, for the archive page. */
+export async function getPosts(): Promise<PostSummary[]> {
+  const res = await cms<{ posts: CmsPost[] }>("/api/blog/posts?limit=100");
+  return (res?.posts ?? []).map(toSummary);
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  const res = await cms<{ post: CmsPost }>(`/api/blog/posts/slug/${encodeURIComponent(slug)}`);
+  if (!res) return null;
+  return { ...toSummary(res.post), body: res.post.contentHtml ?? "", faqs: toFaq(res.post.faq) };
+}
+
+/** Approved comments on a post, oldest first so a thread reads top to bottom. */
+export async function getPostComments(slug: string): Promise<PostComment[]> {
+  const res = await cms<{ comments: { id: string; name: string; body: string; createdAt: string }[] }>(
+    `/api/blog/posts/slug/${encodeURIComponent(slug)}/comments`,
+  );
+  return (res?.comments ?? []).map((c) => ({ id: c.id, author: c.name, body: c.body, createdAt: c.createdAt }));
 }
 
 /** The posts either side of one, so an article can offer what to read next. */
@@ -136,30 +114,16 @@ export async function getAdjacentPosts(slug: string) {
   const all = await getPosts();
   const i = all.findIndex((p) => p.slug === slug);
   if (i === -1) return { previous: null, next: null };
-  return {
-    previous: all[i - 1] ?? null,
-    next: all[i + 1] ?? null,
-  };
+  return { previous: all[i - 1] ?? null, next: all[i + 1] ?? null };
 }
 
-/** Everything the archive page renders, in one round trip. */
+/** Everything the archive page renders. */
 export async function getMagazineContent() {
-  const [settings, posts, dock] = await Promise.all([
-    db.setting.findMany({ select: { key: true, value: true } }),
-    db.post.findMany({ where: { visible: true }, orderBy: LIST_ORDER, select: summarySelect }),
-    db.dockLink.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { id: "asc" }] }),
-  ]);
-
+  const [d, posts] = await Promise.all([siteData(), getPosts()]);
   return {
-    strings: Object.fromEntries(settings.map((s) => [s.key, s.value])) as Record<string, string>,
-    posts: posts.map(toSummary),
-    dock: dock.map((x) => ({
-      id: x.id,
-      label: x.label,
-      href: x.href,
-      txLabel: x.txLabel,
-      txColor: x.txColor,
-    })),
+    strings: d.strings,
+    posts,
+    dock: d.list("dock").map(toDock),
   };
 }
 

@@ -11,14 +11,6 @@
     "build": "npm run build -w @rahyad/web",
     "start": "npm run start -w @rahyad/web",
     "lint": "npm run lint -w @rahyad/web",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "db:generate": "npm run generate -w @rahyad/db",
-    "db:migrate": "npm run migrate -w @rahyad/db",
-    "db:seed": "npm run seed -w @rahyad/db",
-    "db:export": "npm run export -w @rahyad/db",
-    "db:import": "npm run import -w @rahyad/db",
-    "db:create-admin": "npm run create-admin -w @rahyad/db",
-    "db:studio": "npm run studio -w @rahyad/db",
-    "postinstall": "npm run generate -w @rahyad/db"
+    "typecheck": "npm run typecheck --workspaces --if-present"
   }
 }

@@ -3350,6 +3350,8 @@ figure.case-plate {
   color: rgba(20, 20, 15, 0.5);
 }
 
+.comment-label-note { font-weight: 400; }
+
 .comment-input {
   width: 100%;
   font: inherit;
